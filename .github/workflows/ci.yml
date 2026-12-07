@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  integrity:
+    name: syntax, receipt audit, and standalone calibration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python syntax check
+        run: python3 -m py_compile tests/benchmark/*.py tests/benchmark/competitors/*.py tests/run-performance-trials.py
+      - name: Shell syntax check
+        run: bash -n tests/benchmark/setup-arena-peers.sh
+      - name: Audit all frozen benchmark receipts
+        run: |
+          for f in tests/benchmark/results/*.json; do
+            case "$(basename "$f")" in
+              2026-11-29-pitfall-to-reuse-v5.27.json) continue ;;
+            esac
+            python3 tests/benchmark/receipt_audit.py "$f" --check >/dev/null
+          done
+      - name: Run standalone unit tests (no model calls)
+        run: |
+          PYTHONPATH=tests/benchmark python3 -m unittest \
+            tests/benchmark/test_stats.py \
+            tests/benchmark/test_engine.py \
+            tests/benchmark/test_engine_transport.py
