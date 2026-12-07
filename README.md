@@ -2,7 +2,7 @@
 
 **Reproducible, isolated head-to-head benchmark for long-lived AI coding agent context and memory systems.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![Technical Report](https://img.shields.io/badge/tech%20report-v1.0-0b6e4f)](https://huangpufan.github.io/papers/ssot-context/) [![SSOT-CONTEXT](https://img.shields.io/badge/peer-SSOT--CONTEXT-blue)](https://github.com/huangpufan/SSOT-CONTEXT)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![SSOT-CONTEXT](https://img.shields.io/badge/peer-SSOT--CONTEXT-blue)](https://github.com/huangpufan/SSOT-CONTEXT)
 
 ContextArena evaluates Markdown protocols, handcrafted `AGENTS.md` controls, local search tools, and agent memory systems on the **same model**, inside **bubblewrap (`bwrap`) isolated sandboxes**, scored by **independent executable oracles** rather than LLM self-report.
 
@@ -82,9 +82,7 @@ ContextArena is open to any context protocol, memory layer, or retrieval tool:
 
 ## Related Links
 
-- **Technical Report (Frozen v1.0):** [huangpufan.github.io/papers/ssot-context](https://huangpufan.github.io/papers/ssot-context/)
 - **SSOT-CONTEXT Protocol Bundle:** [github.com/huangpufan/SSOT-CONTEXT](https://github.com/huangpufan/SSOT-CONTEXT)
-- **Research Portal & All Benchmarks:** [huangpufan.github.io](https://huangpufan.github.io)
 
 ## License
 
