@@ -1,4 +1,6 @@
-# ContextArena
+# SSOT-CONTEXT-bench
+
+> Official reproducible benchmark suite, frozen receipts, and 13-arm cross-system arena for [SSOT-CONTEXT](https://github.com/huangpufan/SSOT-CONTEXT), with a long-term roadmap to evolve into a standalone protocol-agnostic repository-context benchmark.
 
 **Reproducible, isolated head-to-head benchmark for long-lived AI coding agent context and memory systems.**
 
