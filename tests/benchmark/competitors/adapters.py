@@ -275,9 +275,11 @@ class SSOT(Adapter):
         if self.search:
             tool = bundle / "tools/ssot-search.py"
             if tool.is_file():
-                # The optional CLI loads its sibling Markdown parser via run_path.
-                parser = tool.with_name("ssot-backlinks.py")
-                receipt.extra_ro_binds = (tool, parser) if parser.is_file() else (tool,)
+                # Bind required/optional sibling helpers present in this bundle
+                # (_ssot_common.py + ssot-layers.py in current bundles; ssot-backlinks.py
+                # for compatibility with older frozen bundles).
+                helpers = [tool.with_name(name) for name in ("_ssot_common.py", "ssot-layers.py", "ssot-backlinks.py")]
+                receipt.extra_ro_binds = (tool, *(h for h in helpers if h.is_file()))
                 receipt.notes["tool_sha256"] = hashlib.sha256(tool.read_bytes()).hexdigest()
                 options = [arg for d in ws.denied for arg in ("--exclude", str(d))]
                 invocation = shlex.join(["python3", str(tool), "QUERY", *options])
@@ -463,7 +465,22 @@ class LocalCLI(Adapter):
         return research_root() / "competitor-sources" / self.executable
 
     def available(self):
-        return self.binary().is_file() and os.access(self.binary(), os.X_OK)
+        binary = self.binary()
+        if not (binary.is_file() and os.access(binary, os.X_OK)):
+            return False
+        try:
+            with binary.open("rb") as fh:
+                head = fh.readline(512)
+        except OSError:
+            return False
+        if head.startswith(b"#!"):
+            parts = head[2:].decode("utf-8", "surrogateescape").strip().split()
+            if not parts:
+                return False
+            interp = Path(parts[0])
+            if not (interp.is_file() and os.access(interp, os.X_OK)):
+                return False
+        return True
 
 
 class ProjectMem(LocalCLI):

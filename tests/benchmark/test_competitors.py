@@ -113,7 +113,10 @@ class CompetitorTests(unittest.TestCase):
         source = A.ROOT / "tools/ssot-search.py"
         if source.is_file():
             shutil.copy2(source, tool)
-            shutil.copy2(source.with_name("ssot-backlinks.py"), tool.parent)
+            shutil.copy2(source.with_name("_ssot_common.py"), tool.parent)
+            for sibling in ("ssot-layers.py", "ssot-backlinks.py"):
+                if source.with_name(sibling).is_file():
+                    shutil.copy2(source.with_name(sibling), tool.parent)
         else:
             # A contract double for wiring only. The real search implementation
             # is evaluated when supplied by the selected bundle.
@@ -136,7 +139,7 @@ class CompetitorTests(unittest.TestCase):
         (base, text, skills), (plus, with_tool, plus_skills) = artifacts
         self.assertEqual(plus.extra_ro_binds[0], tool)
         if source.is_file():
-            self.assertIn(tool.with_name("ssot-backlinks.py"), plus.extra_ro_binds)
+            self.assertIn(tool.with_name("_ssot_common.py"), plus.extra_ro_binds)
         self.assertEqual(plus.skill_catalog_bytes, base.skill_catalog_bytes)
         self.assertEqual(plus_skills, skills)
         self.assertEqual(text, "".join(line for line in with_tool.splitlines(True) if str(tool) not in line))
@@ -329,6 +332,17 @@ class CompetitorTests(unittest.TestCase):
         index_yml = (repo / receipt.notes["qmd_home"] / ".config/qmd/index.yml").read_text()
         self.assertIn(str(repo.resolve()), index_yml)
         self.assertNotIn("ssot-qmd-build-", index_yml)
+
+    def test_local_cli_available_rejects_broken_shebang(self):
+        fake_research = self.root / "research"
+        pjm = fake_research / "competitor-sources/venv-projectmem/bin/pjm"
+        pjm.parent.mkdir(parents=True)
+        pjm.write_text("#!/nonexistent/moved/venv/bin/python\nimport sys\n", encoding="utf-8")
+        pjm.chmod(0o755)
+        with patch.object(A, "research_root", return_value=fake_research):
+            self.assertFalse(get_adapter("projectmem").available())
+            pjm.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            self.assertTrue(get_adapter("projectmem").available())
 
 
 if __name__ == "__main__":
